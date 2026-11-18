@@ -48,9 +48,9 @@ TArray<FTransform> UAC_DungeonConnectionManager::GetConnectionPoints(const UStat
 	return ConnectionPoints; 
 }
 
-void UAC_DungeonConnectionManager::ClearConnectionPoints(TArray<FTransform>& ConnectionsToClear)
+void UAC_DungeonConnectionManager::ClearConnectionPoints()
 {
-	ConnectionsToClear.Empty();
+	ConnectionPoints.Empty();
 }
 
 TArray<FTransform> UAC_DungeonConnectionManager::AddUsedConnectionPoint(const FTransform& UsedConnectionPoint)

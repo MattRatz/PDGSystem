@@ -24,7 +24,7 @@ public:
 
 	TArray<FTransform> GetConnectionPoints(const UStaticMeshComponent* MeshToCheck); 
 	
-	void ClearConnectionPoints(TArray<FTransform>& ConnectionsToClear); 
+	void ClearConnectionPoints(); 
 	
 	TArray<FTransform> AddUsedConnectionPoint(const FTransform& UsedConnectionPoint); 
 	
