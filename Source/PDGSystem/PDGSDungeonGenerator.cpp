@@ -8,6 +8,7 @@
 #include "AC_DungeonConnectionManager.h"
 
 #include "PDGSDungeonRoomMaster.h"
+#include "../../../../../../../Program Files/Epic Games/UE_5.8/Engine/Plugins/Marketplace/Developer/RiderLink/Source/RD/thirdparty/spdlog/include/spdlog/fmt/bundled/chrono.h"
 
 // Sets default values
 APDGSDungeonGenerator::APDGSDungeonGenerator()
@@ -31,14 +32,14 @@ void APDGSDungeonGenerator::DecideRoomSpawn(TArray<FTransform>& RoomConnectionPo
 			
 			if (TotalRooms < MaxNumberOfRooms)
 			{
-				SpawnRandomRoom(CurrentPointToCheck); 
-				DungeonConnectionComponent->AddUsedConnectionPoint(CurrentPointToCheck); 
+				DungeonConnectionComponent->AddUsedConnectionPoint(CurrentPointToCheck);
+				TSubclassOf<APDGSDungeonRoomMaster> RoomType = DecideRoomType(CurrentPointToCheck);
+				SpawnRoom(RoomType, CurrentPointToCheck);
 			}
 			
 		}
 
 	}
-	DungeonConnectionComponent->ClearConnectionPoints(); 
 	
 }
 
@@ -51,6 +52,7 @@ void APDGSDungeonGenerator::AlignRoom(const TArray<FTransform>& NewConnectionPoi
 		FVector RoomOffset = CurrentConnectionPoint.GetLocation() - ConnectionToCheck.GetLocation(); 
 		NewRoom->AddActorWorldOffset(RoomOffset); 
 		
+		
 		TArray<AActor*> OverlappingActors; 
 		NewRoom->DungeonRoomMesh->GetOverlappingActors(OverlappingActors);
 		UE_LOG(LogTemp,Warning, TEXT("Overlapping actors = %i"), OverlappingActors.Num()); 
@@ -61,25 +63,29 @@ void APDGSDungeonGenerator::AlignRoom(const TArray<FTransform>& NewConnectionPoi
 	
 			if (TotalRooms < MaxNumberOfRooms)
 			{
+				UE_LOG(LogTemp,Warning, TEXT("Overlapping actors = %i" " But Still spawning"), OverlappingActors.Num());
 				OverlappingActors.Empty();
 				TotalRooms++; 
 				DungeonConnectionComponent->ClearConnectionPoints();
 				TArray<FTransform> ConnectionPoints = DungeonConnectionComponent->GetConnectionPoints(NewRoom->DungeonRoomMesh);
 				DecideRoomSpawn(ConnectionPoints); 
 			}
+			break;
 		}
 		else
 		{
 			UE_LOG(LogTemp,Warning, TEXT("NotSpawning"));
 			OverlappingActors.Empty();
+			//NewRoom->AddActorLocalRotation({0.0f,180.0f,0.0f}); 
 		}
+		break;
 
 	}
 	
 
 }
 
-void APDGSDungeonGenerator::SpawnRandomRoom(const FTransform& ConnectionPointToSpawnAt)
+TSubclassOf<APDGSDungeonRoomMaster> APDGSDungeonGenerator::DecideRoomType(const FTransform& ConnectionPointToSpawnAt)
 {
 	if (ConnectionPointToSpawnAt.IsValid())
 	{
@@ -90,33 +96,49 @@ void APDGSDungeonGenerator::SpawnRandomRoom(const FTransform& ConnectionPointToS
 			GeneratedNumber -= Room->GetDefaultObject<APDGSDungeonRoomMaster>()->RoomWeight; 
 			if (GeneratedNumber <= 0)
 			{
-				UWorld* World = GetWorld(); 
-				
-				if (World && Room)
-				{
-					FActorSpawnParameters SpawnParams; 
-					SpawnParams.Owner = this; 
-					SpawnParams.Instigator = GetInstigator(); 
-					SpawnParams.SpawnCollisionHandlingOverride = 
-						ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding;
-					
-					APDGSDungeonRoomMaster* NewRoom = World->SpawnActor<APDGSDungeonRoomMaster>(Room, ConnectionPointToSpawnAt.GetLocation(), 
-						ConnectionPointToSpawnAt.GetRotation().Rotator(), SpawnParams); 
-					
-					DecideRoomMesh(NewRoom); 
-					
-					TArray<FTransform> NewConnections = DungeonConnectionComponent->GetConnectionPoints(NewRoom->DungeonRoomMesh);
-					AlignRoom(NewConnections, ConnectionPointToSpawnAt, NewRoom);
-					
-					TotalRooms++;
-					break; 
-			
-					
-				}
+				return Room;	
 			}
 			
 		}
 	}
+	return nullptr;
+
+}
+
+void APDGSDungeonGenerator::SpawnRoom(TSubclassOf<APDGSDungeonRoomMaster> RoomToSpawn, const FTransform& ConnectionSpawnPoint)
+{
+	UWorld* World = GetWorld(); 
+	if (World)
+	{
+		FActorSpawnParameters SpawnParams; 
+		SpawnParams.Owner = this; 
+		SpawnParams.Instigator = GetInstigator(); 
+		SpawnParams.SpawnCollisionHandlingOverride = 
+			ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+		
+		if (TotalRooms == 0)
+		{
+			APDGSDungeonRoomMaster* NewRoom = World->SpawnActor<APDGSDungeonRoomMaster>(DungeonRooms[1], 
+				this->GetActorLocation(), this->GetActorRotation(), SpawnParams);
+			DecideRoomMesh(NewRoom); 
+			TArray<FTransform> StartingConnections = DungeonConnectionComponent->GetConnectionPoints(NewRoom->DungeonRoomMesh);
+			TotalRooms++;
+			DecideRoomSpawn(StartingConnections); 
+		}
+		else if (TotalRooms < MaxNumberOfRooms)
+		{
+			APDGSDungeonRoomMaster* NewRoom = World->SpawnActor<APDGSDungeonRoomMaster>(RoomToSpawn, ConnectionSpawnPoint.GetLocation(), 
+	ConnectionSpawnPoint.GetRotation().Rotator(), SpawnParams); 
+			DungeonConnectionComponent->ClearConnectionPoints(); 
+			DecideRoomMesh(NewRoom); 
+			TArray<FTransform> NewConnections = DungeonConnectionComponent->GetConnectionPoints(NewRoom->DungeonRoomMesh);
+			AlignRoom(NewConnections, ConnectionSpawnPoint, NewRoom); 
+			DecideRoomSpawn(NewConnections); 
+			TotalRooms++; 
+			
+		}
+	}
+	
 }
 
 void APDGSDungeonGenerator::DecideRoomMesh(APDGSDungeonRoomMaster* NewRoom)
@@ -148,20 +170,7 @@ void APDGSDungeonGenerator::BeginPlay()
 			TotalRoomWeight += Room->GetDefaultObject<APDGSDungeonRoomMaster>()->RoomWeight;
 		}
 	}
-	UWorld* World = GetWorld();
-	if (World)
-	{
-		FActorSpawnParameters SpawnParams; 
-		SpawnParams.Owner = this; 
-		SpawnParams.Instigator = GetInstigator(); 
-		SpawnParams.SpawnCollisionHandlingOverride = 
-			ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
-		
-		APDGSDungeonRoomMaster* NewRoom = World->SpawnActor<APDGSDungeonRoomMaster>(DungeonRooms[1], this->GetActorLocation(), this->GetActorRotation(), SpawnParams);
-		DecideRoomMesh(NewRoom); 
-		TArray<FTransform> StartingConnections = DungeonConnectionComponent->GetConnectionPoints(NewRoom->DungeonRoomMesh);
-		DecideRoomSpawn(StartingConnections); 
-	}
+	SpawnRoom(DungeonRooms[1], this->GetActorTransform());
 	
 	
 	

@@ -12,6 +12,8 @@ APDGSDungeonRoomMaster::APDGSDungeonRoomMaster()
 	
 	DungeonRoomMesh = CreateDefaultSubobject<UStaticMeshComponent>("DungeonRoomMesh"); 
 	SetRootComponent(DungeonRoomMesh);
+	
+	DungeonRoomMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 0.0f));
 
 }
 

@@ -53,7 +53,10 @@ private:
 		APDGSDungeonRoomMaster* NewRoom); 
 	
 	UFUNCTION()
-	void SpawnRandomRoom(const FTransform& ConnectionPointToSpawnAt); 
+	TSubclassOf<APDGSDungeonRoomMaster> DecideRoomType(const FTransform& ConnectionPointToSpawnAt); 
+	
+	UFUNCTION()
+	void SpawnRoom(TSubclassOf<APDGSDungeonRoomMaster> RoomToSpawn, const FTransform& ConnectionSpawnPoint);  
 	
 	UFUNCTION()
 	void DecideRoomMesh(APDGSDungeonRoomMaster* NewRoom);
