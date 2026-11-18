@@ -6,6 +6,9 @@
 #include "GameFramework/Actor.h"
 #include "PDGSDungeonGenerator.generated.h"
 
+class UAC_DungeonConnectionManager; 
+class APDGSDungeonRoomMaster; 
+
 UCLASS()
 class PDGSYSTEM_API APDGSDungeonGenerator : public AActor
 {
@@ -14,6 +17,47 @@ class PDGSYSTEM_API APDGSDungeonGenerator : public AActor
 public:	
 	// Sets default values for this actor's properties
 	APDGSDungeonGenerator();
+	
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<UAC_DungeonConnectionManager> DungeonConnectionComponent;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (ClampMin=1, ClampMax=10)) 
+	int32 InitialRoomSpawnChance;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (ToolTip = "Once this number of rooms are hit, spawn chances will decrease so there are less clusters of rooms."))
+	int32 RoomNumberToDecreaseSpawnChance; 
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	int32 MaxNumberOfRooms; 
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TArray<TSubclassOf<APDGSDungeonRoomMaster>> DungeonRooms;
+	
+	//FIX THIS TOMORROW IMMEDIATELY, JUST ADD ROOM MESH ARRAY HERE INSTEAD OF IN BP
+	TArray<UStaticMesh*> RoomMeshes; 
+	
+private: 
+	
+	
+	UPROPERTY()
+	float TotalRoomWeight; 
+	
+	UPROPERTY()
+	int32 TotalRooms; 
+	
+	UFUNCTION()
+	void DecideRoomSpawn(TArray<FTransform>& RoomConnectionPoints); 
+	
+	UFUNCTION()
+	void AlignRoom(const TArray<FTransform>& NewConnectionPoints, const FTransform& CurrentConnectionPoint, 
+		APDGSDungeonRoomMaster* NewRoom); 
+	
+	UFUNCTION()
+	void SpawnRandomRoom(const FTransform& ConnectionPointToSpawnAt); 
+	
+	UFUNCTION()
+	void DecideRoomMesh(APDGSDungeonRoomMaster* NewRoom);
+
 
 protected:
 	// Called when the game starts or when spawned

@@ -7,6 +7,7 @@
 #include "PDGSDungeonRoomMaster.generated.h"
 
 class UAC_DungeonConnectionManager;
+class USceneComponent; 
 
 UCLASS()
 class PDGSYSTEM_API APDGSDungeonRoomMaster : public AActor
@@ -21,7 +22,10 @@ public:
 	TObjectPtr<UStaticMeshComponent> DungeonRoomMesh;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	UAC_DungeonConnectionManager* AC_DungeonConnectionManager; 
+	TArray<TObjectPtr<UStaticMesh>> PossibleRoomMeshes; 
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) 
+	float RoomWeight; 
 
 protected:
 	// Called when the game starts or when spawned

@@ -18,10 +18,10 @@ public:
 	
 	APDGSDungeonRoom_LootRoom();
 	
-	UPROPERTY(EditAnyhwhere, BlueprintReadWrite)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TObjectPtr<UStaticMeshComponent> LootChest1; 
 	
-	UPROPERTY(EditAnyhwhere, BlueprintReadWrite)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TObjectPtr<UStaticMeshComponent> LootChest2;
 	
 };

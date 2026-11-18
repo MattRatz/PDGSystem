@@ -6,7 +6,7 @@
 #include "Components/ActorComponent.h"
 #include "AC_DungeonConnectionManager.generated.h"
 
-class USceneComponent; 
+class UStaticMeshSocket; 
 class APDGSDungeonRoomMaster; 
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
@@ -18,13 +18,23 @@ public:
 	// Sets default values for this component's properties
 	UAC_DungeonConnectionManager();
 	
-	TArray<TObjectPtr<USceneComponent>> ConnectionPoints; 
+	TArray<FTransform> ConnectionPoints; 
 	
-	TArray<TObjectPtr<USceneComponent>> UsedConnectionPoints; 
+	TArray<FTransform> UsedConnectionPoints; 
 
+	TArray<FTransform> GetConnectionPoints(const UStaticMeshComponent* MeshToCheck); 
+	
+	void ClearConnectionPoints(TArray<FTransform>& ConnectionsToClear); 
+	
+	TArray<FTransform> AddUsedConnectionPoint(const FTransform& UsedConnectionPoint); 
+	
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
+	
+private:
+	
+
 
 public:	
 	// Called every frame

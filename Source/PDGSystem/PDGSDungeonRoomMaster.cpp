@@ -11,9 +11,7 @@ APDGSDungeonRoomMaster::APDGSDungeonRoomMaster()
 	PrimaryActorTick.bCanEverTick = true;
 	
 	DungeonRoomMesh = CreateDefaultSubobject<UStaticMeshComponent>("DungeonRoomMesh"); 
-	SetRootComponent(DungeonRoomMesh); 
 	
-	AC_DungeonConnectionManager = CreateDefaultSubobject<UAC_DungeonConnectionManager>("AC_DungeonConnectionManager");
 
 }
 

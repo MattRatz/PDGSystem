@@ -2,7 +2,9 @@
 
 
 #include "AC_DungeonConnectionManager.h"
-#include <Components/SceneComponent.h>
+#include <Components/StaticMeshComponent.h>
+
+#include "Engine/StaticMesh.h"
 
 #include "PDGSDungeonRoomMaster.h"
 
@@ -23,11 +25,42 @@ void UAC_DungeonConnectionManager::BeginPlay()
 	Super::BeginPlay();
 
 	// ...
-	if (APDGSDungeonRoomMaster* ComponentOwner = Cast<APDGSDungeonRoomMaster>(GetOwner()))
-	{
-		ComponentOwner->GetComponents<USceneComponent>(ConnectionPoints); 
-	}
+
 }
+
+TArray<FTransform> UAC_DungeonConnectionManager::GetConnectionPoints(const UStaticMeshComponent* MeshToCheck)
+{
+	TArray<FName> SocketNames = MeshToCheck->GetAllSocketNames(); 
+	
+	for (const FName& Socket : SocketNames)
+	{
+		FTransform SocketConnectionPoint = MeshToCheck->GetSocketTransform(Socket, RTS_World); 
+		
+		ConnectionPoints.Add(SocketConnectionPoint);
+		
+		if (!ConnectionPoints.IsEmpty())
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Connection Point added  %s"), *SocketConnectionPoint.ToString()); 
+		}
+		
+	}
+	
+	return ConnectionPoints; 
+}
+
+void UAC_DungeonConnectionManager::ClearConnectionPoints(TArray<FTransform>& ConnectionsToClear)
+{
+	ConnectionsToClear.Empty();
+}
+
+TArray<FTransform> UAC_DungeonConnectionManager::AddUsedConnectionPoint(const FTransform& UsedConnectionPoint)
+{
+	UsedConnectionPoints.Add(UsedConnectionPoint);
+	
+	
+	return UsedConnectionPoints;
+}
+
 
 
 // Called every frame

@@ -5,6 +5,8 @@
 
 APDGSDungeonRoom_SecretRoom::APDGSDungeonRoom_SecretRoom()
 {
+	
+	RoomWeight = 10; 
 	SecretDoorMesh = CreateDefaultSubobject<UStaticMeshComponent>("SecretDoorMesh");
 	
 	LootChest1 = CreateDefaultSubobject<UStaticMeshComponent>("LootChest1"); 

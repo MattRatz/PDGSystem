@@ -14,4 +14,6 @@ class PDGSYSTEM_API APDGSDungeonRoom_EnemyRoom : public APDGSDungeonRoomMaster
 {
 	GENERATED_BODY()
 	
+	APDGSDungeonRoom_EnemyRoom();
+	
 };
