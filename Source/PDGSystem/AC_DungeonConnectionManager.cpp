@@ -28,19 +28,21 @@ void UAC_DungeonConnectionManager::BeginPlay()
 
 }
 
-TArray<FTransform> UAC_DungeonConnectionManager::GetConnectionPoints(const UStaticMeshComponent* MeshToCheck)
+TArray<TSharedPtr<FTransform>> UAC_DungeonConnectionManager::GetConnectionPoints(const UStaticMeshComponent* MeshToCheck)
 {
 	TArray<FName> SocketNames = MeshToCheck->GetAllSocketNames(); 
 	
 	for (const FName& Socket : SocketNames)
 	{
-		FTransform SocketConnectionPoint = MeshToCheck->GetSocketTransform(Socket, RTS_World); 
+		FTransform SocketTransform = MeshToCheck->GetSocketTransform(Socket, RTS_World); 
+		
+		TSharedPtr<FTransform> SocketConnectionPoint = MakeShared<FTransform>(SocketTransform);
 		
 		ConnectionPoints.Add(SocketConnectionPoint);
 		
 		if (!ConnectionPoints.IsEmpty())
 		{
-			UE_LOG(LogTemp, Warning, TEXT("Connection Point added  %s"), *SocketConnectionPoint.ToString()); 
+			UE_LOG(LogTemp, Warning, TEXT("Connection Point added  %s"), *SocketConnectionPoint->ToString()); 
 		}
 		
 	}
@@ -53,7 +55,7 @@ void UAC_DungeonConnectionManager::ClearConnectionPoints()
 	ConnectionPoints.Empty();
 }
 
-TArray<FTransform> UAC_DungeonConnectionManager::AddUsedConnectionPoint(const FTransform& UsedConnectionPoint)
+TArray<TSharedPtr<FTransform>> UAC_DungeonConnectionManager::AddUsedConnectionPoint(const TSharedPtr<FTransform>& UsedConnectionPoint)
 {
 	UsedConnectionPoints.Add(UsedConnectionPoint);
 	
@@ -61,6 +63,22 @@ TArray<FTransform> UAC_DungeonConnectionManager::AddUsedConnectionPoint(const FT
 	return UsedConnectionPoints;
 }
 
+void UAC_DungeonConnectionManager::AddUnusedConnectionPoint(const TSharedPtr<FTransform>& UnusedConnectionPoint)
+{
+	UnusedConnectionPoints.Add(UnusedConnectionPoint);
+}
+
+bool UAC_DungeonConnectionManager::CheckForUsedConnection(const TSharedPtr<FTransform>& ConnectionPointToCheck)
+{
+	for (const TSharedPtr<FTransform>& ConnectionPoint : UsedConnectionPoints)
+	{
+		if (ConnectionPoint->Equals(*ConnectionPointToCheck, .10f))
+		{
+			return true; 
+		}
+	}
+	return false; 
+}
 
 
 // Called every frame

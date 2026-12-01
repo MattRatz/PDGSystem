@@ -4,7 +4,11 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+
+#include "Templates/SharedPointer.h"
 #include "PDGSDungeonGenerator.generated.h"
+
+
 
 class UAC_DungeonConnectionManager; 
 class APDGSDungeonRoomMaster; 
@@ -45,21 +49,26 @@ private:
 	UPROPERTY()
 	int32 TotalRooms; 
 	
-	UFUNCTION()
-	void DecideRoomSpawn(TArray<FTransform>& RoomConnectionPoints); 
+
+	void DecideRoomSpawn(TArray<TSharedPtr<FTransform>>& RoomConnectionPoints); 
 	
-	UFUNCTION()
-	void AlignRoom(const TArray<FTransform>& NewConnectionPoints, const FTransform& CurrentConnectionPoint, 
-		APDGSDungeonRoomMaster* NewRoom); 
+
+	void AlignRoom(const TSharedPtr<FTransform>& CurrentConnectionPoint, APDGSDungeonRoomMaster* NewRoom); 
 	
-	UFUNCTION()
-	TSubclassOf<APDGSDungeonRoomMaster> DecideRoomType(const FTransform& ConnectionPointToSpawnAt); 
+
+	TSubclassOf<APDGSDungeonRoomMaster> DecideRoomType(const TSharedPtr<FTransform>& ConnectionPointToSpawnAt); 
 	
-	UFUNCTION()
-	void SpawnRoom(TSubclassOf<APDGSDungeonRoomMaster> RoomToSpawn, const FTransform& ConnectionSpawnPoint);  
+
+	void SpawnRoom(TArray<TSubclassOf<APDGSDungeonRoomMaster>> RoomsToSpawn, const TArray<TSharedPtr<FTransform>>& ConnectionSpawnPoints);  
 	
-	UFUNCTION()
+
 	void DecideRoomMesh(APDGSDungeonRoomMaster* NewRoom);
+	
+
+	bool AreRoomsCloseEnough(const TSharedPtr<FTransform>& NewRoomConnectionPoint, const TSharedPtr<FTransform>& CurrentConnectionToCheck); 
+	
+
+	void SpawnFirstRoom(TSubclassOf<APDGSDungeonRoomMaster> RoomTypeToSpawn, const FTransform& SpawnPoint); 
 
 
 protected:

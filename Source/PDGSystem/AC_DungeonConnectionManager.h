@@ -18,15 +18,21 @@ public:
 	// Sets default values for this component's properties
 	UAC_DungeonConnectionManager();
 	
-	TArray<FTransform> ConnectionPoints; 
+	TArray<TSharedPtr<FTransform>> ConnectionPoints; 
 	
-	TArray<FTransform> UsedConnectionPoints; 
+	TArray<TSharedPtr<FTransform>> UsedConnectionPoints; 
+	
+	TArray<TSharedPtr<FTransform>> UnusedConnectionPoints; 
 
-	TArray<FTransform> GetConnectionPoints(const UStaticMeshComponent* MeshToCheck); 
+	TArray<TSharedPtr<FTransform>> GetConnectionPoints(const UStaticMeshComponent* MeshToCheck); 
 	
 	void ClearConnectionPoints(); 
 	
-	TArray<FTransform> AddUsedConnectionPoint(const FTransform& UsedConnectionPoint); 
+	TArray<TSharedPtr<FTransform>> AddUsedConnectionPoint(const TSharedPtr<FTransform>& UsedConnectionPoint); 
+	
+	void AddUnusedConnectionPoint(const TSharedPtr<FTransform>& UnusedConnectionPoint); 
+	
+	bool CheckForUsedConnection(const TSharedPtr<FTransform>& ConnectionPointToCheck);
 	
 protected:
 	// Called when the game starts
