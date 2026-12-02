@@ -34,7 +34,7 @@ void APDGSDungeonGenerator::BeginPlay()
 			TotalRoomWeight += Room->GetDefaultObject<APDGSDungeonRoomMaster>()->RoomWeight;
 		}
 	}
-	SpawnFirstRoom(DungeonRooms[1], GetActorTransform());
+	SpawnFirstRoom(StartingRoom, GetActorTransform());
 	
 }
 
@@ -50,7 +50,7 @@ void APDGSDungeonGenerator::SpawnFirstRoom(TSubclassOf<APDGSDungeonRoomMaster> R
 		SpawnParams.SpawnCollisionHandlingOverride = 
 			ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		
-		APDGSDungeonRoomMaster* NewRoom = World->SpawnActor<APDGSDungeonRoomMaster>(DungeonRooms[1], 
+		APDGSDungeonRoomMaster* NewRoom = World->SpawnActor<APDGSDungeonRoomMaster>(RoomTypeToSpawn, 
 		SpawnPoint, SpawnParams);
 		DecideRoomMesh(NewRoom); 
 			
@@ -108,7 +108,7 @@ void APDGSDungeonGenerator::SpawnRoom(TArray<TSubclassOf<APDGSDungeonRoomMaster>
 				UGameplayStatics::GetAllActorsOfClass(GetWorld(), APDGSDungeonRoomMaster::StaticClass(), AllRooms );
 				for (AActor* Actor : AllRooms)
 				{
-					Actor->SetActorScale3D(FVector(1.065)); 
+					Actor->SetActorScale3D(FVector(1.05)); 
 				}
 			}
 		}
@@ -203,8 +203,7 @@ void APDGSDungeonGenerator::AlignRoom(const TSharedPtr<FTransform>& CurrentConne
 	int32 MaxRotations = 4; 
 	bool bRoomPlacedSuccessfully = false; 
 		
-	// FVector RoomOffset = CurrentConnectionPoint.GetLocation() - ConnectionToCheck.GetLocation(); 
-	// NewRoom->AddActorWorldOffset(RoomOffset); 
+
 		
 	for (int32 NumberOfRotations = 0; NumberOfRotations < MaxRotations; NumberOfRotations++)
 	{
@@ -220,6 +219,10 @@ void APDGSDungeonGenerator::AlignRoom(const TSharedPtr<FTransform>& CurrentConne
 			UE_LOG(LogTemp,Warning, TEXT("Overlapping actors = %i" " But Still spawning"), OverlappingActors.Num());
 			OverlappingActors.Empty();
 				
+			FVector RoomOffset = CurrentConnectionPoint->GetLocation() - NewRoom->GetActorLocation(); 
+			UE_LOG(LogTemp, Warning, TEXT("Room Offset is %s"), *RoomOffset.ToString());
+			NewRoom->AddActorWorldOffset(RoomOffset); 
+			
 			
 			DungeonConnectionComponent->ConnectionPoints.Remove(CurrentConnectionPoint); 
 			if (NewRoom)
@@ -227,7 +230,6 @@ void APDGSDungeonGenerator::AlignRoom(const TSharedPtr<FTransform>& CurrentConne
 				DungeonConnectionComponent->GetConnectionPoints(NewRoom->DungeonRoomMesh);
 			}
 			
-			NewRoom->SetActorScale3D(FVector(1.0)); 
 			//
 			// 	NewRoom->DungeonRoomMesh->GetOverlappingActors(OverlappingActors);
 			// 	UE_LOG(LogTemp,Warning, TEXT("Overlapping actors = %i"), OverlappingActors.Num()); 

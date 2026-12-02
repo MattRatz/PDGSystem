@@ -37,6 +37,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TArray<TSubclassOf<APDGSDungeonRoomMaster>> DungeonRooms;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TSubclassOf<APDGSDungeonRoomMaster> StartingRoom;
+	
 	//FIX THIS TOMORROW IMMEDIATELY, JUST ADD ROOM MESH ARRAY HERE INSTEAD OF IN BP
 	TArray<UStaticMesh*> RoomMeshes; 
 	
