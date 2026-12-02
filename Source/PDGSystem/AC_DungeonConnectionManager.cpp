@@ -34,20 +34,50 @@ TArray<TSharedPtr<FTransform>> UAC_DungeonConnectionManager::GetConnectionPoints
 	
 	for (const FName& Socket : SocketNames)
 	{
-		FTransform SocketTransform = MeshToCheck->GetSocketTransform(Socket, RTS_World); 
-		
-		TSharedPtr<FTransform> SocketConnectionPoint = MakeShared<FTransform>(SocketTransform);
-		
-		ConnectionPoints.Add(SocketConnectionPoint);
-		
-		if (!ConnectionPoints.IsEmpty())
+		if (Socket.ToString().Contains(TEXT("Connection")))
 		{
-			UE_LOG(LogTemp, Warning, TEXT("Connection Point added  %s"), *SocketConnectionPoint->ToString()); 
+			FTransform SocketTransform = MeshToCheck->GetSocketTransform(Socket, RTS_World); 
+		
+			TSharedPtr<FTransform> SocketConnectionPoint = MakeShared<FTransform>(SocketTransform);
+		
+			ConnectionPoints.Add(SocketConnectionPoint);
+		
+		
+			if (!ConnectionPoints.IsEmpty())
+			{
+				UE_LOG(LogTemp, Warning, TEXT("Connection Point added  %s"), *SocketConnectionPoint->ToString()); 
+			}
 		}
 		
 	}
 	
 	return ConnectionPoints; 
+}
+
+TArray<TSharedPtr<FTransform>> UAC_DungeonConnectionManager::GetDoorPoints(const UStaticMeshComponent* MeshToCheck)
+{
+	TArray<FName> SocketNames = MeshToCheck->GetAllSocketNames(); 
+	
+	for (const FName& Socket : SocketNames)
+	{
+		if (Socket.ToString().Contains(TEXT("Door")))
+		{
+			FTransform SocketTransform = MeshToCheck->GetSocketTransform(Socket, RTS_World); 
+		
+			TSharedPtr<FTransform> SocketConnectionPoint = MakeShared<FTransform>(SocketTransform);
+		
+			DoorPoints.Add(SocketConnectionPoint);
+		
+		
+			if (!DoorPoints.IsEmpty())
+			{
+				UE_LOG(LogTemp, Warning, TEXT("Connection Point added  %s"), *SocketConnectionPoint->ToString()); 
+			}
+		}
+		
+	}
+	
+	return DoorPoints; 
 }
 
 void UAC_DungeonConnectionManager::ClearConnectionPoints()

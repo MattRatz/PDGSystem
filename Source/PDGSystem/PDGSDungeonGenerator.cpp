@@ -202,6 +202,8 @@ void APDGSDungeonGenerator::AlignRoom(const TSharedPtr<FTransform>& CurrentConne
 	//to make sure our new room fits and doesn't overlap with another room. If rotating 3 times doesn't work, then it must be too cramped to add another room. 
 	int32 MaxRotations = 4; 
 	bool bRoomPlacedSuccessfully = false; 
+	
+	//UE_LOG(LogTemp,Warning, TEXT("RoomMesh to align = %s"), NewRoom->GetName());
 		
 
 		

@@ -25,6 +25,9 @@ public:
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UAC_DungeonConnectionManager> DungeonConnectionComponent;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TObjectPtr<UStaticMesh>  DoorBarricadeMesh; 
+	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (ClampMin=1, ClampMax=10)) 
 	int32 InitialRoomSpawnChance;
 	
