@@ -54,7 +54,7 @@ TArray<TSharedPtr<FTransform>> UAC_DungeonConnectionManager::GetConnectionPoints
 	return ConnectionPoints; 
 }
 
-TArray<TSharedPtr<FTransform>> UAC_DungeonConnectionManager::GetDoorPoints(const UStaticMeshComponent* MeshToCheck)
+TArray<FName> UAC_DungeonConnectionManager::GetDoorPoints(const UStaticMeshComponent* MeshToCheck)
 {
 	TArray<FName> SocketNames = MeshToCheck->GetAllSocketNames(); 
 	
@@ -66,10 +66,10 @@ TArray<TSharedPtr<FTransform>> UAC_DungeonConnectionManager::GetDoorPoints(const
 		
 			TSharedPtr<FTransform> SocketConnectionPoint = MakeShared<FTransform>(SocketTransform);
 		
-			DoorPoints.Add(SocketConnectionPoint);
+			DoorPointsTransforms.Add(SocketConnectionPoint);
 		
 		
-			if (!DoorPoints.IsEmpty())
+			if (!DoorPointsTransforms.IsEmpty())
 			{
 				UE_LOG(LogTemp, Warning, TEXT("Connection Point added  %s"), *SocketConnectionPoint->ToString()); 
 			}
@@ -77,7 +77,7 @@ TArray<TSharedPtr<FTransform>> UAC_DungeonConnectionManager::GetDoorPoints(const
 		
 	}
 	
-	return DoorPoints; 
+	return SocketNames; 
 }
 
 void UAC_DungeonConnectionManager::ClearConnectionPoints()

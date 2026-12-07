@@ -24,13 +24,13 @@ public:
 	
 	TArray<TSharedPtr<FTransform>> UnusedConnectionPoints; 
 	
-	TArray<TSharedPtr<FTransform>> DoorPoints; 
+	TArray<TSharedPtr<FTransform>> DoorPointsTransforms; 
 	
 	TArray<TSharedPtr<FTransform>> BarricadePoints; 
 
 	TArray<TSharedPtr<FTransform>> GetConnectionPoints(const UStaticMeshComponent* MeshToCheck); 
 	
-	TArray<TSharedPtr<FTransform>> GetDoorPoints(const UStaticMeshComponent* MeshToCheck); 
+	TArray<FName> GetDoorPoints(const UStaticMeshComponent* MeshToCheck); 
 	
 	void ClearConnectionPoints(); 
 	

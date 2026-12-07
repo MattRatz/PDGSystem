@@ -41,8 +41,8 @@ void APDGSDungeonGenerator::BeginPlay()
 void APDGSDungeonGenerator::SpawnFirstRoom(TSubclassOf<APDGSDungeonRoomMaster> RoomTypeToSpawn,
 	const FTransform& SpawnPoint)
 {
-	UWorld* World = GetWorld(); 
-	if (World)
+
+	if (UWorld* World = GetWorld())
 	{
 		FActorSpawnParameters SpawnParams; 
 		SpawnParams.Owner = this; 
@@ -58,14 +58,13 @@ void APDGSDungeonGenerator::SpawnFirstRoom(TSubclassOf<APDGSDungeonRoomMaster> R
 		TArray<TSharedPtr<FTransform>> StartingConnections = DungeonConnectionComponent->GetConnectionPoints(NewRoom->DungeonRoomMesh);
 			
 		TotalRooms++;
-		DecideRoomSpawn(StartingConnections); 
+		DecideRoomSpawn(StartingConnections, NewRoom); 
 	}
 }
 
-void APDGSDungeonGenerator::SpawnRoom(TArray<TSubclassOf<APDGSDungeonRoomMaster>> RoomsToSpawn, const TArray<TSharedPtr<FTransform>>& ConnectionSpawnPoints)
+void APDGSDungeonGenerator::SpawnRoom(TArray<TSubclassOf<APDGSDungeonRoomMaster>> RoomsToSpawn, const TArray<TSharedPtr<FTransform>>& ConnectionSpawnPoints, APDGSDungeonRoomMaster* RoomOwner)
 {
-	UWorld* World = GetWorld(); 
-	if (World)
+	if (UWorld* World = GetWorld())
 	{
 		FActorSpawnParameters SpawnParams; 
 		SpawnParams.Owner = this; 
@@ -88,7 +87,7 @@ void APDGSDungeonGenerator::SpawnRoom(TArray<TSubclassOf<APDGSDungeonRoomMaster>
 			CurrentConnectionToSpawn->GetRotation().Rotator(), SpawnParams);
 					DecideRoomMesh(NewRoom); 
 					TotalRooms++;
-					AlignRoom(CurrentConnectionToSpawn, NewRoom); 
+					AlignRoom(CurrentConnectionToSpawn, NewRoom, RoomOwner); 
 					CurrentIndex++; 
 				}
 				else
@@ -97,32 +96,42 @@ void APDGSDungeonGenerator::SpawnRoom(TArray<TSubclassOf<APDGSDungeonRoomMaster>
 			CurrentConnectionToSpawn->GetRotation().Rotator(), SpawnParams);
 					DecideRoomMesh(NewRoom); 
 					TotalRooms++;
-					AlignRoom(CurrentConnectionToSpawn, NewRoom); 
+					AlignRoom(CurrentConnectionToSpawn, NewRoom, RoomOwner); 
 					CurrentIndex++; 
 				}
 			
 			}
 			else
 			{
+				bMaxRoomsReached = true; 
 				TArray<AActor*> AllRooms; 
 				UGameplayStatics::GetAllActorsOfClass(GetWorld(), APDGSDungeonRoomMaster::StaticClass(), AllRooms );
 				for (AActor* Actor : AllRooms)
 				{
 					Actor->SetActorScale3D(FVector(1.05)); 
+					
 				}
+				UE_LOG(LogTemp, Warning, TEXT("Number of used points is %i"), DungeonConnectionComponent->UsedConnectionPoints.Num());
+				
+			}
+			if (bMaxRoomsReached)
+			{
+				break; 
 			}
 		}
 	}
 	
 }
 
-void APDGSDungeonGenerator::DecideRoomSpawn(TArray<TSharedPtr<FTransform>>& RoomConnectionPoints)
+void APDGSDungeonGenerator::DecideRoomSpawn(TArray<TSharedPtr<FTransform>>& RoomConnectionPoints, APDGSDungeonRoomMaster* RoomOwner)
 {
 	TArray<TSharedPtr<FTransform>> ConnectionsWaitingToSpawn;
 	TArray<TSubclassOf<APDGSDungeonRoomMaster>> RoomTypesToSpawn;
 	
 	TArray<TSharedPtr<FTransform>> PointsToEvaluate = RoomConnectionPoints; 
 	
+
+
 	for (const TSharedPtr<FTransform>& CurrentPointToCheck : PointsToEvaluate)
 	{
 		if (DungeonConnectionComponent->UnusedConnectionPoints.Contains(CurrentPointToCheck))
@@ -150,9 +159,10 @@ void APDGSDungeonGenerator::DecideRoomSpawn(TArray<TSharedPtr<FTransform>>& Room
 			DungeonConnectionComponent->AddUnusedConnectionPoint(CurrentPointToCheck); 
 		}
 
+		
 	}
 	TArray<TSharedPtr<FTransform>> ConnectionsToProcess = ConnectionsWaitingToSpawn; 
-	SpawnRoom(RoomTypesToSpawn, ConnectionsToProcess);
+	SpawnRoom(RoomTypesToSpawn, ConnectionsToProcess, RoomOwner);
 	RoomTypesToSpawn.Empty(); 
 	
 }
@@ -191,12 +201,12 @@ TSubclassOf<APDGSDungeonRoomMaster> APDGSDungeonGenerator::DecideRoomType(const 
 			
 		}
 	}
-	return nullptr;
+	return DungeonRooms[0]; 
 
 }
 
 //FOR 12/1 WHY ITERATE THROUGH CONNECTION POINTS WHEN ALL WE NEED TO DO IS ROTATE ON SPAWN TO FIND A POSITION THAT DOESN'T OVERLAP
-void APDGSDungeonGenerator::AlignRoom(const TSharedPtr<FTransform>& CurrentConnectionPoint, APDGSDungeonRoomMaster* NewRoom)
+void APDGSDungeonGenerator::AlignRoom(const TSharedPtr<FTransform>& CurrentConnectionPoint, APDGSDungeonRoomMaster* NewRoom, APDGSDungeonRoomMaster* RoomOwner)
 {
 	//We try to rotate the mesh in case of overlaps, in theory, the way we spawn things makes it so that all we need to do is rotate
 	//to make sure our new room fits and doesn't overlap with another room. If rotating 3 times doesn't work, then it must be too cramped to add another room. 
@@ -209,7 +219,6 @@ void APDGSDungeonGenerator::AlignRoom(const TSharedPtr<FTransform>& CurrentConne
 		
 	for (int32 NumberOfRotations = 0; NumberOfRotations < MaxRotations; NumberOfRotations++)
 	{
-		
 		TArray<AActor*> OverlappingActors; 
 		NewRoom->DungeonRoomMesh->GetOverlappingActors(OverlappingActors);
 		UE_LOG(LogTemp,Warning, TEXT("Overlapping actors = %i"), OverlappingActors.Num()); 
@@ -217,13 +226,18 @@ void APDGSDungeonGenerator::AlignRoom(const TSharedPtr<FTransform>& CurrentConne
 		if (OverlappingActors.Num() < 1)
 		{	
 			bRoomPlacedSuccessfully = true; 
+			NewRoom->DoorSockets = DungeonConnectionComponent->GetDoorPoints(NewRoom->DungeonRoomMesh);  
+			RoomOwner->ConnectedRooms.Add(NewRoom);
+			RoomOwner->SocketsThatSpawnedRoom.Add(*CurrentConnectionPoint); 
+			
+			UE_LOG(LogTemp,Warning, TEXT("NewRoom is %s" " Connected To: %s " "Owning Room Connections: %i")
+				, *NewRoom->GetName(), *RoomOwner->GetName(), RoomOwner->ConnectedRooms.Num());
+			
 			DungeonConnectionComponent->AddUsedConnectionPoint(CurrentConnectionPoint);
+			
 			UE_LOG(LogTemp,Warning, TEXT("Overlapping actors = %i" " But Still spawning"), OverlappingActors.Num());
+			
 			OverlappingActors.Empty();
-				
-			FVector RoomOffset = CurrentConnectionPoint->GetLocation() - NewRoom->GetActorLocation(); 
-			UE_LOG(LogTemp, Warning, TEXT("Room Offset is %s"), *RoomOffset.ToString());
-			NewRoom->AddActorWorldOffset(RoomOffset); 
 			
 			
 			DungeonConnectionComponent->ConnectionPoints.Remove(CurrentConnectionPoint); 
@@ -248,7 +262,7 @@ void APDGSDungeonGenerator::AlignRoom(const TSharedPtr<FTransform>& CurrentConne
 			NewRoom->AddActorLocalRotation({0.0f,90.0f,0.0f});
 			OverlappingActors.Empty();
 			// -1 so it rotates 3 times
-			if (NumberOfRotations == MaxRotations -1)
+			if (NumberOfRotations <= MaxRotations - 1)
 			{
 				UE_LOG(LogTemp,Warning, TEXT("NotSpawning"));
 				NewRoom->Destroy(); 
@@ -261,7 +275,7 @@ void APDGSDungeonGenerator::AlignRoom(const TSharedPtr<FTransform>& CurrentConne
 	}
 	if (bRoomPlacedSuccessfully)
 	{
-		DecideRoomSpawn(DungeonConnectionComponent->ConnectionPoints);
+		DecideRoomSpawn(DungeonConnectionComponent->ConnectionPoints, NewRoom);
 	}
 
 }

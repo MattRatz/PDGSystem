@@ -25,9 +25,6 @@ public:
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UAC_DungeonConnectionManager> DungeonConnectionComponent;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<UStaticMesh>  DoorBarricadeMesh; 
-	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (ClampMin=1, ClampMax=10)) 
 	int32 InitialRoomSpawnChance;
 	
@@ -55,17 +52,18 @@ private:
 	UPROPERTY()
 	int32 TotalRooms; 
 	
+	bool bMaxRoomsReached; 
 
-	void DecideRoomSpawn(TArray<TSharedPtr<FTransform>>& RoomConnectionPoints); 
+	void DecideRoomSpawn(TArray<TSharedPtr<FTransform>>& RoomConnectionPoints, APDGSDungeonRoomMaster* RoomOwner); 
 	
 
-	void AlignRoom(const TSharedPtr<FTransform>& CurrentConnectionPoint, APDGSDungeonRoomMaster* NewRoom); 
+	void AlignRoom(const TSharedPtr<FTransform>& CurrentConnectionPoint, APDGSDungeonRoomMaster* NewRoom, APDGSDungeonRoomMaster* RoomOwner); 
 	
 
 	TSubclassOf<APDGSDungeonRoomMaster> DecideRoomType(const TSharedPtr<FTransform>& ConnectionPointToSpawnAt); 
 	
 
-	void SpawnRoom(TArray<TSubclassOf<APDGSDungeonRoomMaster>> RoomsToSpawn, const TArray<TSharedPtr<FTransform>>& ConnectionSpawnPoints);  
+	void SpawnRoom(TArray<TSubclassOf<APDGSDungeonRoomMaster>> RoomsToSpawn, const TArray<TSharedPtr<FTransform>>& ConnectionSpawnPoints, APDGSDungeonRoomMaster* RoomOwner);  
 	
 
 	void DecideRoomMesh(APDGSDungeonRoomMaster* NewRoom);

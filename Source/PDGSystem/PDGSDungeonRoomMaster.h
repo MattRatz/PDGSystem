@@ -24,12 +24,28 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TArray<TObjectPtr<UStaticMesh>> PossibleRoomMeshes; 
 	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TObjectPtr<UStaticMesh>  DoorBarricadeMesh; 
+	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) 
 	float RoomWeight; 
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
+	TArray<TObjectPtr<APDGSDungeonRoomMaster>> ConnectedRooms; 
+	
+	UPROPERTY()
+	TArray<FTransform> SocketsThatSpawnedRoom; 
+	
+	UPROPERTY()
+	TArray<FName> DoorSockets; 
 
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+	
+	void SpawnDoors(); 
+	TArray<FTransform> ConvertDoorSocketsToTransforms(TArray<FName> Sockets); 
+
 
 public:	
 	// Called every frame
