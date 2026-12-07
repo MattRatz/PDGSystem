@@ -58,11 +58,12 @@ void APDGSDungeonGenerator::SpawnFirstRoom(TSubclassOf<APDGSDungeonRoomMaster> R
 		TArray<TSharedPtr<FTransform>> StartingConnections = DungeonConnectionComponent->GetConnectionPoints(NewRoom->DungeonRoomMesh);
 			
 		TotalRooms++;
-		DecideRoomSpawn(StartingConnections, NewRoom); 
+		DecideRoomSpawn(StartingConnections, *NewRoom); 
 	}
 }
 
-void APDGSDungeonGenerator::SpawnRoom(TArray<TSubclassOf<APDGSDungeonRoomMaster>> RoomsToSpawn, const TArray<TSharedPtr<FTransform>>& ConnectionSpawnPoints, APDGSDungeonRoomMaster* RoomOwner)
+
+void APDGSDungeonGenerator::SpawnRoom(TArray<TSubclassOf<APDGSDungeonRoomMaster>> RoomsToSpawn, const TArray<TSharedPtr<FTransform>>& ConnectionSpawnPoints, APDGSDungeonRoomMaster& RoomOwner)
 {
 	if (UWorld* World = GetWorld())
 	{
@@ -116,6 +117,7 @@ void APDGSDungeonGenerator::SpawnRoom(TArray<TSubclassOf<APDGSDungeonRoomMaster>
 			}
 			if (bMaxRoomsReached)
 			{
+				
 				break; 
 			}
 		}
@@ -123,7 +125,7 @@ void APDGSDungeonGenerator::SpawnRoom(TArray<TSubclassOf<APDGSDungeonRoomMaster>
 	
 }
 
-void APDGSDungeonGenerator::DecideRoomSpawn(TArray<TSharedPtr<FTransform>>& RoomConnectionPoints, APDGSDungeonRoomMaster* RoomOwner)
+void APDGSDungeonGenerator::DecideRoomSpawn(const TArray<TSharedPtr<FTransform>>& RoomConnectionPoints, APDGSDungeonRoomMaster& RoomOwner)
 {
 	TArray<TSharedPtr<FTransform>> ConnectionsWaitingToSpawn;
 	TArray<TSubclassOf<APDGSDungeonRoomMaster>> RoomTypesToSpawn;
@@ -134,6 +136,7 @@ void APDGSDungeonGenerator::DecideRoomSpawn(TArray<TSharedPtr<FTransform>>& Room
 
 	for (const TSharedPtr<FTransform>& CurrentPointToCheck : PointsToEvaluate)
 	{
+		DungeonConnectionComponent->ConnectionPoints.Remove(CurrentPointToCheck); 
 		if (DungeonConnectionComponent->UnusedConnectionPoints.Contains(CurrentPointToCheck))
 		{
 			continue; 
@@ -206,7 +209,7 @@ TSubclassOf<APDGSDungeonRoomMaster> APDGSDungeonGenerator::DecideRoomType(const 
 }
 
 //FOR 12/1 WHY ITERATE THROUGH CONNECTION POINTS WHEN ALL WE NEED TO DO IS ROTATE ON SPAWN TO FIND A POSITION THAT DOESN'T OVERLAP
-void APDGSDungeonGenerator::AlignRoom(const TSharedPtr<FTransform>& CurrentConnectionPoint, APDGSDungeonRoomMaster* NewRoom, APDGSDungeonRoomMaster* RoomOwner)
+void APDGSDungeonGenerator::AlignRoom(const TSharedPtr<FTransform>& CurrentConnectionPoint, APDGSDungeonRoomMaster* NewRoom, APDGSDungeonRoomMaster& RoomOwner)
 {
 	//We try to rotate the mesh in case of overlaps, in theory, the way we spawn things makes it so that all we need to do is rotate
 	//to make sure our new room fits and doesn't overlap with another room. If rotating 3 times doesn't work, then it must be too cramped to add another room. 
@@ -227,17 +230,18 @@ void APDGSDungeonGenerator::AlignRoom(const TSharedPtr<FTransform>& CurrentConne
 		{	
 			bRoomPlacedSuccessfully = true; 
 			NewRoom->DoorSockets = DungeonConnectionComponent->GetDoorPoints(NewRoom->DungeonRoomMesh);  
-			RoomOwner->ConnectedRooms.Add(NewRoom);
-			RoomOwner->SocketsThatSpawnedRoom.Add(*CurrentConnectionPoint); 
+			RoomOwner.ConnectedRooms.Add(NewRoom);
+			RoomOwner.SocketsThatSpawnedRoom.Add(*CurrentConnectionPoint); 
 			
 			UE_LOG(LogTemp,Warning, TEXT("NewRoom is %s" " Connected To: %s " "Owning Room Connections: %i")
-				, *NewRoom->GetName(), *RoomOwner->GetName(), RoomOwner->ConnectedRooms.Num());
+				, *NewRoom->GetName(), *RoomOwner.GetName(), RoomOwner.ConnectedRooms.Num());
 			
 			DungeonConnectionComponent->AddUsedConnectionPoint(CurrentConnectionPoint);
 			
 			UE_LOG(LogTemp,Warning, TEXT("Overlapping actors = %i" " But Still spawning"), OverlappingActors.Num());
 			
 			OverlappingActors.Empty();
+			RoomOwner.FindDoorSpawn(); 
 			
 			
 			DungeonConnectionComponent->ConnectionPoints.Remove(CurrentConnectionPoint); 
@@ -265,8 +269,6 @@ void APDGSDungeonGenerator::AlignRoom(const TSharedPtr<FTransform>& CurrentConne
 			if (NumberOfRotations <= MaxRotations - 1)
 			{
 				UE_LOG(LogTemp,Warning, TEXT("NotSpawning"));
-				NewRoom->Destroy(); 
-				TotalRooms--; 
 			}
 			//NewRoom->DungeonRoomMesh->GetOverlappingActors(OverlappingActors);
 			//UE_LOG(LogTemp,Warning, TEXT("Overlapping actors = %i"), OverlappingActors.Num()); 
@@ -275,10 +277,19 @@ void APDGSDungeonGenerator::AlignRoom(const TSharedPtr<FTransform>& CurrentConne
 	}
 	if (bRoomPlacedSuccessfully)
 	{
-		DecideRoomSpawn(DungeonConnectionComponent->ConnectionPoints, NewRoom);
+		TArray<TSharedPtr<FTransform>> NewRoomConnections = DungeonConnectionComponent->GetConnectionPoints(NewRoom->DungeonRoomMesh);
+		
+		DecideRoomSpawn(DungeonConnectionComponent->ConnectionPoints, *NewRoom);
+		//DecideRoomSpawn(DungeonConnectionComponent->UnusedConnectionPoints, *NewRoom);
+	}
+	else
+	{
+		NewRoom->Destroy(); 
+		TotalRooms--; 
 	}
 
 }
+
 
 bool APDGSDungeonGenerator::AreRoomsCloseEnough(const TSharedPtr<FTransform>& NewRoomConnectionPoint,
 	const TSharedPtr<FTransform>& CurrentConnectionToCheck)

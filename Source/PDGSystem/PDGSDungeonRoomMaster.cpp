@@ -24,21 +24,57 @@ void APDGSDungeonRoomMaster::BeginPlay()
 	
 }
 
-void APDGSDungeonRoomMaster::SpawnDoors()
+void APDGSDungeonRoomMaster::FindDoorSpawn()
 {
 	TArray<FTransform> DoorSocketTransforms = ConvertDoorSocketsToTransforms(DoorSockets);
-	
+
 	if (!SocketsThatSpawnedRoom.IsEmpty())
 	{
-		int32 CurrentIndex = 0; 
+
+		 
 		for (FTransform Socket : SocketsThatSpawnedRoom)
 		{
-			float DistanceApart = FVector::Dist(Socket.GetLocation(), DoorSocketTransforms[CurrentIndex].GetLocation());
+			int32 CurrentIndex = 0;
+			FTransform ClosestDoorSocket = {}; 
+			float ClosestDistance;
 			
+			for (FTransform DoorSocket : DoorSocketTransforms)
+			{
+				
+				float DistanceApart = FVector::DistSquared(Socket.GetLocation(), DoorSocket.GetLocation());
+				if (CurrentIndex == 0)
+				{
+					ClosestDistance = DistanceApart;
+				}
+				
+				if (DistanceApart < ClosestDistance)
+				{
+					ClosestDistance = DistanceApart; 
+					ClosestDoorSocket = DoorSocket; 
+					
+				}
+				CurrentIndex++; 
+			}
 			
+			SpawnDoor(ClosestDoorSocket); 
 		}
 	}
 
+}
+
+void APDGSDungeonRoomMaster::SpawnDoor(FTransform& DoorSpawnLocation)
+{
+	if (UWorld* World = GetWorld())
+	{
+		FActorSpawnParameters SpawnParams; 
+		SpawnParams.Owner = this; 
+		SpawnParams.Instigator = GetInstigator(); 
+		SpawnParams.SpawnCollisionHandlingOverride = 
+			ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		
+		World->SpawnActor<AActor>(DoorBarricade, DoorSpawnLocation, SpawnParams); 
+	}
+		
 }
 
 TArray<FTransform> APDGSDungeonRoomMaster::ConvertDoorSocketsToTransforms(TArray<FName> Sockets)

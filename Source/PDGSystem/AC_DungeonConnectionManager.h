@@ -34,7 +34,7 @@ public:
 	
 	void ClearConnectionPoints(); 
 	
-	TArray<TSharedPtr<FTransform>> AddUsedConnectionPoint(const TSharedPtr<FTransform>& UsedConnectionPoint); 
+	void AddUsedConnectionPoint(const TSharedPtr<FTransform>& UsedConnectionPoint); 
 	
 	void AddUnusedConnectionPoint(const TSharedPtr<FTransform>& UnusedConnectionPoint); 
 	

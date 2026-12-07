@@ -31,6 +31,7 @@ void UAC_DungeonConnectionManager::BeginPlay()
 TArray<TSharedPtr<FTransform>> UAC_DungeonConnectionManager::GetConnectionPoints(const UStaticMeshComponent* MeshToCheck)
 {
 	TArray<FName> SocketNames = MeshToCheck->GetAllSocketNames(); 
+	TArray<TSharedPtr<FTransform>> NewConnectionPoints; 
 	
 	for (const FName& Socket : SocketNames)
 	{
@@ -39,7 +40,8 @@ TArray<TSharedPtr<FTransform>> UAC_DungeonConnectionManager::GetConnectionPoints
 			FTransform SocketTransform = MeshToCheck->GetSocketTransform(Socket, RTS_World); 
 		
 			TSharedPtr<FTransform> SocketConnectionPoint = MakeShared<FTransform>(SocketTransform);
-		
+			
+			NewConnectionPoints.Add(SocketConnectionPoint);
 			ConnectionPoints.Add(SocketConnectionPoint);
 		
 		
@@ -51,7 +53,7 @@ TArray<TSharedPtr<FTransform>> UAC_DungeonConnectionManager::GetConnectionPoints
 		
 	}
 	
-	return ConnectionPoints; 
+	return NewConnectionPoints; 
 }
 
 TArray<FName> UAC_DungeonConnectionManager::GetDoorPoints(const UStaticMeshComponent* MeshToCheck)
@@ -85,16 +87,24 @@ void UAC_DungeonConnectionManager::ClearConnectionPoints()
 	ConnectionPoints.Empty();
 }
 
-TArray<TSharedPtr<FTransform>> UAC_DungeonConnectionManager::AddUsedConnectionPoint(const TSharedPtr<FTransform>& UsedConnectionPoint)
+void UAC_DungeonConnectionManager::AddUsedConnectionPoint(const TSharedPtr<FTransform>& UsedConnectionPoint)
 {
+	if (!UsedConnectionPoint.IsValid())
+	{
+		return; 
+	}
+
+	if (CheckForUsedConnection(UsedConnectionPoint))
+	{
+		return; 
+	}
 	UsedConnectionPoints.Add(UsedConnectionPoint);
 	
-	
-	return UsedConnectionPoints;
 }
 
 void UAC_DungeonConnectionManager::AddUnusedConnectionPoint(const TSharedPtr<FTransform>& UnusedConnectionPoint)
 {
+	
 	UnusedConnectionPoints.Add(UnusedConnectionPoint);
 }
 
@@ -109,6 +119,8 @@ bool UAC_DungeonConnectionManager::CheckForUsedConnection(const TSharedPtr<FTran
 	}
 	return false; 
 }
+
+
 
 
 // Called every frame

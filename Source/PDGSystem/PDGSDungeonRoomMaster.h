@@ -25,7 +25,7 @@ public:
 	TArray<TObjectPtr<UStaticMesh>> PossibleRoomMeshes; 
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<UStaticMesh>  DoorBarricadeMesh; 
+	TSubclassOf<AActor>  DoorBarricade; 
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) 
 	float RoomWeight; 
@@ -38,12 +38,14 @@ public:
 	
 	UPROPERTY()
 	TArray<FName> DoorSockets; 
+	
+	void FindDoorSpawn(); 
 
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 	
-	void SpawnDoors(); 
+	void SpawnDoor(FTransform& DoorSpawnLocation); 
 	TArray<FTransform> ConvertDoorSocketsToTransforms(TArray<FName> Sockets); 
 
 

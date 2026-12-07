@@ -54,16 +54,16 @@ private:
 	
 	bool bMaxRoomsReached; 
 
-	void DecideRoomSpawn(TArray<TSharedPtr<FTransform>>& RoomConnectionPoints, APDGSDungeonRoomMaster* RoomOwner); 
+	void DecideRoomSpawn(const TArray<TSharedPtr<FTransform>>& RoomConnectionPoints, APDGSDungeonRoomMaster& RoomOwner); 
 	
 
-	void AlignRoom(const TSharedPtr<FTransform>& CurrentConnectionPoint, APDGSDungeonRoomMaster* NewRoom, APDGSDungeonRoomMaster* RoomOwner); 
+	void AlignRoom(const TSharedPtr<FTransform>& CurrentConnectionPoint, APDGSDungeonRoomMaster* NewRoom, APDGSDungeonRoomMaster& RoomOwner); 
 	
 
 	TSubclassOf<APDGSDungeonRoomMaster> DecideRoomType(const TSharedPtr<FTransform>& ConnectionPointToSpawnAt); 
 	
 
-	void SpawnRoom(TArray<TSubclassOf<APDGSDungeonRoomMaster>> RoomsToSpawn, const TArray<TSharedPtr<FTransform>>& ConnectionSpawnPoints, APDGSDungeonRoomMaster* RoomOwner);  
+	void SpawnRoom(TArray<TSubclassOf<APDGSDungeonRoomMaster>> RoomsToSpawn, const TArray<TSharedPtr<FTransform>>& ConnectionSpawnPoints, APDGSDungeonRoomMaster& RoomOwner);  
 	
 
 	void DecideRoomMesh(APDGSDungeonRoomMaster* NewRoom);
@@ -73,6 +73,7 @@ private:
 	
 
 	void SpawnFirstRoom(TSubclassOf<APDGSDungeonRoomMaster> RoomTypeToSpawn, const FTransform& SpawnPoint); 
+
 
 
 protected:
