@@ -8,10 +8,21 @@
 #include "Templates/SharedPointer.h"
 #include "PDGSDungeonGenerator.generated.h"
 
-
-
 class UAC_DungeonConnectionManager; 
-class APDGSDungeonRoomMaster; 
+class APDGSDungeonRoomMaster;
+
+USTRUCT()
+struct FDungeonRoomSpawnInfo
+{
+	GENERATED_BODY()
+	
+	TSubclassOf<APDGSDungeonRoomMaster> RoomClass; 
+	
+	TSharedPtr<FTransform> ConnectionPointToSpawnAt; 
+	
+	APDGSDungeonRoomMaster* RoomOwner = nullptr; 
+};
+
 
 UCLASS()
 class PDGSYSTEM_API APDGSDungeonGenerator : public AActor
@@ -40,11 +51,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TSubclassOf<APDGSDungeonRoomMaster> StartingRoom;
 	
+	
 	//FIX THIS TOMORROW IMMEDIATELY, JUST ADD ROOM MESH ARRAY HERE INSTEAD OF IN BP
 	TArray<UStaticMesh*> RoomMeshes; 
 	
 private: 
 	
+	TArray<FDungeonRoomSpawnInfo> UnusedSpawnRequests;
 	
 	UPROPERTY()
 	float TotalRoomWeight; 
@@ -54,16 +67,16 @@ private:
 	
 	bool bMaxRoomsReached; 
 
-	void DecideRoomSpawn(const TArray<TSharedPtr<FTransform>>& RoomConnectionPoints, APDGSDungeonRoomMaster& RoomOwner); 
+	TArray<FDungeonRoomSpawnInfo> DecideRoomSpawn(const TArray<TSharedPtr<FTransform>>& RoomConnectionPoints, APDGSDungeonRoomMaster* RoomOwner); 
 	
 
-	void AlignRoom(const TSharedPtr<FTransform>& CurrentConnectionPoint, APDGSDungeonRoomMaster* NewRoom, APDGSDungeonRoomMaster& RoomOwner); 
+	bool AlignRoom(const TSharedPtr<FTransform>& CurrentConnectionPoint, APDGSDungeonRoomMaster* NewRoom, APDGSDungeonRoomMaster& RoomOwner); 
 	
 
 	TSubclassOf<APDGSDungeonRoomMaster> DecideRoomType(const TSharedPtr<FTransform>& ConnectionPointToSpawnAt); 
 	
 
-	void SpawnRoom(TArray<TSubclassOf<APDGSDungeonRoomMaster>> RoomsToSpawn, const TArray<TSharedPtr<FTransform>>& ConnectionSpawnPoints, APDGSDungeonRoomMaster& RoomOwner);  
+	TArray<FDungeonRoomSpawnInfo> SpawnRoom(TArray<FDungeonRoomSpawnInfo>& CurrentBatch);  
 	
 
 	void DecideRoomMesh(APDGSDungeonRoomMaster* NewRoom);
@@ -73,6 +86,8 @@ private:
 	
 
 	void SpawnFirstRoom(TSubclassOf<APDGSDungeonRoomMaster> RoomTypeToSpawn, const FTransform& SpawnPoint); 
+	
+	void GenerateDungeon(const TArray<TSharedPtr<FTransform>> StartingConnections, APDGSDungeonRoomMaster* FirstRoom); 
 
 
 
