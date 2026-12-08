@@ -7,7 +7,20 @@
 #include "PDGSDungeonRoomMaster.generated.h"
 
 class UAC_DungeonConnectionManager;
-class USceneComponent; 
+class USceneComponent;
+
+USTRUCT()
+struct FDoorSpawns
+{
+	GENERATED_BODY()
+	
+	FTransform DoorSpawnLocation; 
+	
+	FName SocketName; 
+	
+	bool bHasDoorSpawned = false; 
+	
+};
 
 UCLASS()
 class PDGSYSTEM_API APDGSDungeonRoomMaster : public AActor
@@ -37,7 +50,10 @@ public:
 	TArray<FTransform> SocketsThatSpawnedRoom; 
 	
 	UPROPERTY()
-	TArray<FName> DoorSockets; 
+	TArray<FName> DoorSockets;
+	
+	TArray<FDoorSpawns> DoorSpawns; 
+	
 	
 	void FindDoorSpawn(); 
 
@@ -45,8 +61,11 @@ protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 	
-	void SpawnDoor(FTransform& DoorSpawnLocation); 
-	TArray<FTransform> ConvertDoorSocketsToTransforms(TArray<FName> Sockets); 
+	void SpawnDoor(const FName& SocketName, const FTransform& DoorSpawnLocation); 
+	
+	void RotateDoor(AActor& Door); 
+	
+	void AddDoorSocketsToStruct(TArray<FName> Sockets); 
 
 
 public:	

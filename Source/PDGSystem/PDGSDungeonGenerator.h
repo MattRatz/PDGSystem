@@ -66,6 +66,7 @@ private:
 	int32 TotalRooms; 
 	
 	bool bMaxRoomsReached; 
+	
 
 	TArray<FDungeonRoomSpawnInfo> DecideRoomSpawn(const TArray<TSharedPtr<FTransform>>& RoomConnectionPoints, APDGSDungeonRoomMaster* RoomOwner); 
 	

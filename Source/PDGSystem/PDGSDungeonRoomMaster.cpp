@@ -26,7 +26,7 @@ void APDGSDungeonRoomMaster::BeginPlay()
 
 void APDGSDungeonRoomMaster::FindDoorSpawn()
 {
-	TArray<FTransform> DoorSocketTransforms = ConvertDoorSocketsToTransforms(DoorSockets);
+	AddDoorSocketsToStruct(DoorSockets);
 
 	if (!SocketsThatSpawnedRoom.IsEmpty())
 	{
@@ -37,32 +37,41 @@ void APDGSDungeonRoomMaster::FindDoorSpawn()
 			int32 CurrentIndex = 0;
 			FTransform ClosestDoorSocket = {}; 
 			float ClosestDistance;
+			FName ClosestSocketName; 
 			
-			for (FTransform DoorSocket : DoorSocketTransforms)
+			for (FDoorSpawns DoorInfo : DoorSpawns)
 			{
+				if (DoorInfo.bHasDoorSpawned)
+				{
+					continue; 
+				}
 				
-				float DistanceApart = FVector::DistSquared(Socket.GetLocation(), DoorSocket.GetLocation());
+				float DistanceApart = FVector::DistSquared(Socket.GetLocation(), DoorInfo.DoorSpawnLocation.GetLocation());
+				
 				if (CurrentIndex == 0)
 				{
 					ClosestDistance = DistanceApart;
+					ClosestDoorSocket = DoorInfo.DoorSpawnLocation; 
 				}
 				
 				if (DistanceApart < ClosestDistance)
 				{
 					ClosestDistance = DistanceApart; 
-					ClosestDoorSocket = DoorSocket; 
+					ClosestDoorSocket = DoorInfo.DoorSpawnLocation; 
+					ClosestSocketName = DoorInfo.SocketName; 
 					
 				}
+				
 				CurrentIndex++; 
 			}
 			
-			SpawnDoor(ClosestDoorSocket); 
+			SpawnDoor(ClosestSocketName, ClosestDoorSocket); 
 		}
 	}
 
 }
 
-void APDGSDungeonRoomMaster::SpawnDoor(FTransform& DoorSpawnLocation)
+void APDGSDungeonRoomMaster::SpawnDoor(const FName& SocketName, const FTransform& DoorSpawnLocation)
 {
 	if (UWorld* World = GetWorld())
 	{
@@ -72,25 +81,64 @@ void APDGSDungeonRoomMaster::SpawnDoor(FTransform& DoorSpawnLocation)
 		SpawnParams.SpawnCollisionHandlingOverride = 
 			ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		
-		World->SpawnActor<AActor>(DoorBarricade, DoorSpawnLocation, SpawnParams); 
+		AActor* NewDoor = World->SpawnActor<AActor>(DoorBarricade, DoorSpawnLocation, SpawnParams); 
+		
+		FAttachmentTransformRules AttachRules(
+			EAttachmentRule::KeepWorld,
+			EAttachmentRule::KeepWorld,
+			EAttachmentRule::KeepRelative,
+			true); 
+		
+		NewDoor->AttachToActor(this, AttachRules, SocketName); 
+		RotateDoor(*NewDoor); 
 	}
+	
 		
 }
 
-TArray<FTransform> APDGSDungeonRoomMaster::ConvertDoorSocketsToTransforms(TArray<FName> Sockets)
+void APDGSDungeonRoomMaster::RotateDoor(AActor& Door)
 {
-	TArray<FTransform> DoorSocketTransforms;
+	const float DotVariance = 0.1f; 
+	FVector RoomOrigin = this->GetActorLocation();
+	FVector DoorOrigin = Door.GetActorLocation(); 
 	
+	FVector DirectionToDoor = (RoomOrigin - DoorOrigin).GetSafeNormal(); 
+	
+	FVector DungeonRoomRightVec = this->GetActorRightVector();
+	
+	float DotProduct = FVector::DotProduct(DungeonRoomRightVec, DirectionToDoor);
+	
+	//door is on right side
+	if (DotProduct > DotVariance)
+	{
+		Door.AddActorLocalRotation({0.0f, -90.0f, 0.0f});
+	} // door is on left side
+	else if (DotProduct < -DotVariance)
+	{
+		Door.AddActorLocalRotation({0.0f, 90.0f, 0.0f});
+	}
+	else
+	{
+		
+	}
+	
+	
+}
+
+void APDGSDungeonRoomMaster::AddDoorSocketsToStruct(TArray<FName> Sockets)
+{
+	FDoorSpawns DoorSpawnInfoHolder; 
 	if (!DoorSockets.IsEmpty())
 	{
 		for (FName Socket: DoorSockets)
 		{
 			FTransform DoorSocketTransform = DungeonRoomMesh->GetSocketTransform(Socket, RTS_World);
-			DoorSocketTransforms.Add(DoorSocketTransform); 
+			DoorSpawnInfoHolder.DoorSpawnLocation = DoorSocketTransform; 
+			DoorSpawnInfoHolder.SocketName = Socket; 
+			DoorSpawns.Add(DoorSpawnInfoHolder);
 			
 		}
 	}
-	return DoorSocketTransforms;
 }
 
 // Called every frame
