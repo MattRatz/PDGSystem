@@ -59,6 +59,8 @@ private:
 	
 	TArray<FDungeonRoomSpawnInfo> UnusedSpawnRequests;
 	
+	TArray<TObjectPtr<APDGSDungeonRoomMaster>> AllDungeonRooms;
+	
 	UPROPERTY()
 	float TotalRoomWeight; 
 	
@@ -67,6 +69,7 @@ private:
 	
 	bool bMaxRoomsReached; 
 	
+	void FinishAllRooms(); 
 
 	TArray<FDungeonRoomSpawnInfo> DecideRoomSpawn(const TArray<TSharedPtr<FTransform>>& RoomConnectionPoints, APDGSDungeonRoomMaster* RoomOwner); 
 	

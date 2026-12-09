@@ -38,7 +38,10 @@ public:
 	TArray<TObjectPtr<UStaticMesh>> PossibleRoomMeshes; 
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TSubclassOf<AActor>  DoorBarricade; 
+	TSubclassOf<AActor>  DoorBarricade;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TSubclassOf<AActor> DungeonDoor; 
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) 
 	float RoomWeight; 
@@ -54,6 +57,7 @@ public:
 	
 	TArray<FDoorSpawns> DoorSpawns; 
 	
+	void SpawnBarricades(); 
 	
 	void FindDoorSpawn(); 
 
@@ -66,6 +70,7 @@ protected:
 	void RotateDoor(AActor& Door); 
 	
 	void AddDoorSocketsToStruct(TArray<FName> Sockets); 
+
 
 
 public:	
